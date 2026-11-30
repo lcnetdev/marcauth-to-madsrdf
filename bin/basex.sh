@@ -9,4 +9,4 @@ DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 source $DIR/config.sh
 
-$BASEX_EXEC -bmarcxmluri=$MARCXMLFILE -bmodel=$MODEL  $DIR/../process/basex.xqy
+"$BASEX_EXEC" -bmarcxmluri=$MARCXMLFILE -bmodel=$MODEL  $DIR/../process/basex.xqy
