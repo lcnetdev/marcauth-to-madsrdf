@@ -392,6 +392,11 @@ declare variable $constants-countries-gacs:GEO-ABBREVIATIONS as element() :=
     
     <geo-abbreviation abbreviation="Canada" gac="n-cn" />
     
+    <geo-abbreviation abbreviation="Gansu Sheng" gac="a-cc-ka" />
+    <geo-abbreviation abbreviation="Shaanxi Sheng" gac="a-cc-ss" />
+    <geo-abbreviation abbreviation="Jiangsu Sheng" gac="a-cc-ku" />
+    <geo-abbreviation abbreviation="Hunan Sheng" gac="a-cc-hu" />
+    
 </geo-abbreviations>;
 
 declare variable $constants-countries-gacs:GACS-LCSH as element() :=
@@ -957,6 +962,11 @@ declare variable $constants-countries-gacs:GACS-LCSH as element() :=
 		<gaccode>p</gaccode>
 	</match>
 	<match>
+		<prefLabel>Pacific Area</prefLabel>
+		<lcshuri>http://id.loc.gov/authorities/subjects/sh85096445</lcshuri>
+		<gaccode>p</gaccode>
+	</match>
+	<match>
 		<prefLabel>Paracel Islands</prefLabel>
 		<lcshuri>http://id.loc.gov/authorities/subjects/sh85097727</lcshuri>
 		<gaccode>aopf</gaccode>
@@ -1241,4 +1251,721 @@ declare variable $constants-countries-gacs:GACS-LCSH as element() :=
 		<lcshuri>http://id.loc.gov/authorities/subjects/sh85149596</lcshuri>
 		<gaccode>fz</gaccode>
 	</match>
+	
+	
+	<!-- 
+	    Added 24 Mach 2024.  
+	        Crawled GACS/XML for all authoritized headings.
+	        Looked up heading in LCSH.  If not found added here.
+	-->
+	<match>
+        <prefLabel>Lake States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85074022</lcshuri>
+        <gaccode>nl</gaccode>
+    </match>
+    <match>
+        <prefLabel>Africa, French-speaking West</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85001618</lcshuri>
+        <gaccode>fw</gaccode>
+    </match>
+    <match>
+        <prefLabel>Non-Chernozem Region (Russia)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh86003236</lcshuri>
+        <gaccode>e-ru</gaccode>
+    </match>
+    <match>
+        <prefLabel>European Economic Community countries</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85045811</lcshuri>
+        <gaccode>e</gaccode>
+    </match>
+    <match>
+        <prefLabel>South Orkney Islands</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2015002364</lcshuri>
+        <gaccode>lsfk</gaccode>
+    </match>
+    <match>
+        <prefLabel>Mediterranean Region</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85083230</lcshuri>
+        <gaccode>mm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Prince Edward Islands</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85106714</lcshuri>
+        <gaccode>f-sa</gaccode>
+    </match>
+    <match>
+        <prefLabel>Northwest, Old</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092596</lcshuri>
+        <gaccode>n-usc</gaccode>
+    </match>
+    <match>
+        <prefLabel>America</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85004220</lcshuri>
+        <gaccode>n</gaccode>
+        <gaccode>s</gaccode>
+    </match>
+    <match>
+        <prefLabel>Northwestern States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092620</lcshuri>
+        <gaccode>n-usp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Islands of the Indian Ocean</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85068611</lcshuri>
+        <gaccode>i</gaccode>
+    </match>
+    <match>
+        <prefLabel>Cumberland Mountains</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85034779</lcshuri>
+        <gaccode>n-usu</gaccode>
+    </match>
+    <match>
+        <prefLabel>Grenadines (Saint Vincent and the Grenadines and Grenada)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2004009975</lcshuri>
+        <gaccode>nwgd</gaccode>
+        <gaccode>nwxm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Northwest Passage</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092611</lcshuri>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>Africa, East</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85001589</lcshuri>
+        <gaccode>fe</gaccode>
+    </match>
+    <match>
+        <prefLabel>Great Basin</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85056601</lcshuri>
+        <gaccode>n-usp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Saint Lawrence River</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85116587</lcshuri>
+        <gaccode>n-cn</gaccode>
+        <gaccode>n-us</gaccode>
+    </match>
+    <match>
+        <prefLabel>Tibesti Mountains</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85135214</lcshuri>
+        <gaccode>f-cd</gaccode>
+        <gaccode>f-ly</gaccode>
+        <gaccode>f-ng</gaccode>
+    </match>
+    <match>
+        <prefLabel>Aegean Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85001234</lcshuri>
+        <gaccode>e-gr</gaccode>
+        <gaccode>a-tu</gaccode>
+    </match>
+    <match>
+        <prefLabel>Spanish Main</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85126279</lcshuri>
+        <gaccode>cc</gaccode>
+    </match>
+    <match>
+        <prefLabel>Caribbean Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85020308</lcshuri>
+        <gaccode>cc</gaccode>
+    </match>
+    <match>
+        <prefLabel>Philippine Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85100765</lcshuri>
+        <gaccode>pn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Africa, Northwest</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85001651</lcshuri>
+        <gaccode>ff</gaccode>
+        <gaccode>fw</gaccode>
+    </match>
+    <match>
+        <prefLabel>Lesser Sunda Islands</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85130505</lcshuri>
+        <gaccode>a-em</gaccode>
+    </match>
+    <match>
+        <prefLabel>British Isles</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh86003202</lcshuri>
+        <gaccode>e-uk</gaccode>
+        <gaccode>e-ie</gaccode>
+    </match>
+    <match>
+        <prefLabel>Kerguelen Islands</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85072051</lcshuri>
+        <gaccode>i-fs</gaccode>
+    </match>
+    <match>
+        <prefLabel>McDonald Island (Heard and McDonald Islands)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh00006768</lcshuri>
+        <gaccode>i-hm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Timor Island</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85135462</lcshuri>
+        <gaccode>a-io</gaccode>
+        <gaccode>a-em</gaccode>
+    </match>
+    <match>
+        <prefLabel>Southwest, Old</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85125681</lcshuri>
+        <gaccode>n-usu</gaccode>
+    </match>
+    <match>
+        <prefLabel>Islands of the Mediterranean</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh94001272</lcshuri>
+        <gaccode>mm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Timor Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85135463</lcshuri>
+        <gaccode>i</gaccode>
+    </match>
+    <match>
+        <prefLabel>Sahel</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85116502</lcshuri>
+        <gaccode>f</gaccode>
+    </match>
+    <match>
+        <prefLabel>Islamic Empire</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85068444</lcshuri>
+        <gaccode>ff</gaccode>
+        <gaccode>aw</gaccode>
+        <gaccode>e-sp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Arctic regions</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85006955</lcshuri>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>Baltic Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85011368</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Heard Island (Heard and McDonald Islands)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh88005900</lcshuri>
+        <gaccode>i-hm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Guinea, Gulf of</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85057776</lcshuri>
+        <gaccode>ls</gaccode>
+    </match>
+    <match>
+        <prefLabel>Norwegian Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092739</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>English Channel</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85043331</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Iberian Peninsula</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2005005381</lcshuri>
+        <gaccode>e-po</gaccode>
+        <gaccode>e-sp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Sunbelt States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85130501</lcshuri>
+        <gaccode>n-us-hi</gaccode>
+        <gaccode>n-usu</gaccode>
+        <gaccode>n-ust</gaccode>
+    </match>
+    <match>
+        <prefLabel>East Indies</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh86004070</lcshuri>
+        <gaccode>az</gaccode>
+        <gaccode>as</gaccode>
+    </match>
+    <match>
+        <prefLabel>Blue Ridge Mountains</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85015083</lcshuri>
+        <gaccode>n-usa</gaccode>
+    </match>
+    <match>
+        <prefLabel>Arctic Ocean</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85006951</lcshuri>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>Antarctic Ocean</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85005488</lcshuri>
+        <gaccode>t</gaccode>
+    </match>
+    <match>
+        <prefLabel>Northwest, Canadian</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092589</lcshuri>
+        <gaccode>n-cn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Southwestern States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85125686</lcshuri>
+        <gaccode>n-usu</gaccode>
+        <gaccode>n-ust</gaccode>
+    </match>
+    <match>
+        <prefLabel>Skagerrak</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85123089</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Germany, Northern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85054676</lcshuri>
+        <gaccode>e-gx</gaccode>
+    </match>
+    <match>
+        <prefLabel>Persian Gulf States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85100068</lcshuri>
+        <gaccode>ar</gaccode>
+    </match>
+    <match>
+        <prefLabel>Arafura Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh86006003</lcshuri>
+        <gaccode>ps</gaccode>
+    </match>
+    <match>
+        <prefLabel>Caribbean Area</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85020279</lcshuri>
+        <gaccode>cc</gaccode>
+    </match>
+    <match>
+        <prefLabel>Northwest, Pacific</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092604</lcshuri>
+        <gaccode>n-cn-bc</gaccode>
+        <gaccode>n-usp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Lapland</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85074668</lcshuri>
+        <gaccode>e-fi</gaccode>
+        <gaccode>e-no</gaccode>
+        <gaccode>e-sw</gaccode>
+    </match>
+    <match>
+        <prefLabel>Siberia, Northwestern (Russia)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2003010567</lcshuri>
+        <gaccode>e-urs</gaccode>
+    </match>
+    <match>
+        <prefLabel>Channel Islands</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2013002920</lcshuri>
+        <gaccode>e-gg</gaccode>
+        <gaccode>e-je</gaccode>
+    </match>
+    <match>
+        <prefLabel>Bering Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85013327</lcshuri>
+        <gaccode>pn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Canada, Western</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85019364</lcshuri>
+        <gaccode>n-cn-bc</gaccode>
+        <gaccode>n-cnp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Polar regions</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85104136</lcshuri>
+        <gaccode>t</gaccode>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>Carpathian Mountains</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85020425</lcshuri>
+        <gaccode>ee</gaccode>
+    </match>
+    <match>
+        <prefLabel>Bermuda Triangle</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85013366</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Latin Orient</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85074970</lcshuri>
+        <gaccode>aw</gaccode>
+    </match>
+    <match>
+        <prefLabel>Fundy, Bay of</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85052376</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Windward Islands (West Indies)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85146967</lcshuri>
+        <gaccode>nwwi</gaccode>
+    </match>
+    <match>
+        <prefLabel>Soviet Union, Southern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85125869</lcshuri>
+        <gaccode>e-ur</gaccode>
+    </match>
+    <match>
+        <prefLabel>Equator</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2002000009</lcshuri>
+        <gaccode>w</gaccode>
+    </match>
+    <match>
+        <prefLabel>Mediterranean Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85083236</lcshuri>
+        <gaccode>mm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Gibraltar, Strait of</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85054865</lcshuri>
+        <gaccode>e-gi</gaccode>
+        <gaccode>mm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Islands of the South China Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh97005990</lcshuri>
+        <gaccode>ao</gaccode>
+    </match>
+    <match>
+        <prefLabel>Appalachian Region</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85006073</lcshuri>
+        <gaccode>n-usa</gaccode>
+    </match>
+    <match>
+        <prefLabel>Arabia, Southern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh86000427</lcshuri>
+        <gaccode>a-mk</gaccode>
+        <gaccode>a-ye</gaccode>
+    </match>
+    <match>
+        <prefLabel>Appalachian Region, Southern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85006075</lcshuri>
+        <gaccode>n-usa</gaccode>
+    </match>
+    <match>
+        <prefLabel>Socotra (Yemen)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85124239</lcshuri>
+        <gaccode>a-ye</gaccode>
+    </match>
+    <match>
+        <prefLabel>Ozark Mountains</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85096385</lcshuri>
+        <gaccode>n-us-ar</gaccode>
+        <gaccode>n-us-mo</gaccode>
+        <gaccode>n-us-ok</gaccode>
+    </match>
+    <match>
+        <prefLabel>Islands of the Atlantic</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85068609</lcshuri>
+        <gaccode>l</gaccode>
+    </match>
+    <match>
+        <prefLabel>Spitsbergen Island (Norway)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85126805</lcshuri>
+        <gaccode>lnsb</gaccode>
+    </match>
+    <match>
+        <prefLabel>Pratas Islands</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2010014198</lcshuri>
+        <gaccode>a-ch</gaccode>
+    </match>
+    <match>
+        <prefLabel>Siberia, Northeastern (Russia)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85122210</lcshuri>
+        <gaccode>e-urs</gaccode>
+    </match>
+    <match>
+        <prefLabel>Canada, Eastern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85019361</lcshuri>
+        <gaccode>n-cn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Malay Peninsula</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85080074</lcshuri>
+        <gaccode>am</gaccode>
+        <gaccode>a-th</gaccode>
+    </match>
+    <match>
+        <prefLabel>European Union countries</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh94003571</lcshuri>
+        <gaccode>e</gaccode>
+    </match>
+    <match>
+        <prefLabel>West Indies, French</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85146204</lcshuri>
+        <gaccode>nwla</gaccode>
+    </match>
+    <match>
+        <prefLabel>Germany, Southern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85054677</lcshuri>
+        <gaccode>e-gx</gaccode>
+    </match>
+    <match>
+        <prefLabel>Caucasus, South</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85136878</lcshuri>
+        <gaccode>a-gs</gaccode>
+    </match>
+    <match>
+        <prefLabel>Beaufort Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85012715</lcshuri>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>Chad, Lake</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85022287</lcshuri>
+        <gaccode>fq</gaccode>
+    </match>
+    <match>
+        <prefLabel>Russia, Northern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85125865</lcshuri>
+        <gaccode>e-ru</gaccode>
+    </match>
+    <match>
+        <prefLabel>Communist countries</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85029173</lcshuri>
+        <gaccode>ee</gaccode>
+        <gaccode>e-ur</gaccode>
+    </match>
+    <match>
+        <prefLabel>Georges Bank</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85054208</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Kuril Islands (Russia)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85073472</lcshuri>
+        <gaccode>e-ru</gaccode>
+    </match>
+    <match>
+        <prefLabel>Bear Island (Norway)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85012669</lcshuri>
+        <gaccode>lnsb</gaccode>
+    </match>
+    <match>
+        <prefLabel>Orient</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85040515</lcshuri>
+        <gaccode>a</gaccode>
+    </match>
+    <match>
+        <prefLabel>Adriatic Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85001020</lcshuri>
+        <gaccode>mm</gaccode>
+    </match>
+    <match>
+        <prefLabel>Pacific States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85096494</lcshuri>
+        <gaccode>n-us-ca</gaccode>
+        <gaccode>n-us-or</gaccode>
+        <gaccode>n-us-wa</gaccode>
+    </match>
+    <match>
+        <prefLabel>Canada, Northern</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85019363</lcshuri>
+        <gaccode>n-cn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Islamic countries</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85068436</lcshuri>
+        <gaccode>f</gaccode>
+        <gaccode>a</gaccode>
+    </match>
+    <match>
+        <prefLabel>North Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092528</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Barents Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85011827</lcshuri>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>Washington Region</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85145389</lcshuri>
+        <gaccode>n-us-md</gaccode>
+        <gaccode>n-us-va</gaccode>
+        <gaccode>n-us-dc</gaccode>
+    </match>
+    <match>
+        <prefLabel>Irish Sea</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85068118</lcshuri>
+        <gaccode>ln</gaccode>
+    </match>
+    <match>
+        <prefLabel>Soviet Union, Western</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85125872</lcshuri>
+        <gaccode>e-ur</gaccode>
+    </match>
+    <match>
+        <prefLabel>Macedonia</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85079266</lcshuri>
+        <gaccode>e-bu</gaccode>
+        <gaccode>e-gr</gaccode>
+        <gaccode>e-xn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Atlantic States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85009208</lcshuri>
+        <gaccode>n-us</gaccode>
+    </match>
+    <match>
+        <prefLabel>Northeast Passage</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85092540</lcshuri>
+        <gaccode>r</gaccode>
+    </match>
+    <match>
+        <prefLabel>South Atlantic States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85125547</lcshuri>
+        <gaccode>n-usu</gaccode>
+    </match>
+    <match>
+        <prefLabel>Oman, Gulf of</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85094673</lcshuri>
+        <gaccode>au</gaccode>
+    </match>
+    <match>
+        <prefLabel>Aden, Gulf of</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85000832</lcshuri>
+        <gaccode>mr</gaccode>
+    </match>
+    <match>
+        <prefLabel>Antarctica</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85005490</lcshuri>
+        <gaccode>t</gaccode>
+    </match>
+    <match>
+        <prefLabel>Johnston Island (Johnston Atoll)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh90005900</lcshuri>
+        <gaccode>poji</gaccode>
+    </match>
+    <match>
+        <prefLabel>Gulf States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85057890</lcshuri>
+        <gaccode>n-usu</gaccode>
+    </match>
+    <match>
+        <prefLabel>Aqaba, Gulf of</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85006208</lcshuri>
+        <gaccode>mr</gaccode>
+    </match>
+    <match>
+        <prefLabel>Colorado River (Colo.-Mexico)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85028687</lcshuri>
+        <gaccode>n-mx</gaccode>
+        <gaccode>n-usp</gaccode>
+    </match>
+    <match>
+        <prefLabel>Futuna Islands (Wallis and Futuna)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh92003788</lcshuri>
+        <gaccode>powf</gaccode>
+    </match>
+    <match>
+        <prefLabel>Earth (Planet)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85040427</lcshuri>
+        <gaccode>x</gaccode>
+    </match>
+    <match>
+        <prefLabel>Selvagens Islands (Madeira Islands)</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85119860</lcshuri>
+        <gaccode>lnma</gaccode>
+    </match>
+    <match>
+        <prefLabel>Snowbelt States</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh87006078</lcshuri>
+        <gaccode>n-us</gaccode>
+    </match>
+    <!-- Consulted with M Polutta in PTCP.  OK to add these gac codes to this heading. -->
+    <!-- Could also add?
+            Benin, Burkina Faso, Burundi, Cameroon, the Central African Republic, 
+            Chad, Comoros, the Democratic Republic of Congo, Congo, the Côte d'Ivoire, 
+            Djibouti, Gabon, Guinea, Madagascar, Mali, Niger, Rwanda, Senegal, 
+            the Seychelles, and Togo
+    -->
+    <match>
+        <prefLabel>Africa, French-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh96008812</lcshuri>
+        <gaccode>fw</gaccode>
+        <gaccode>fq</gaccode>
+    </match>
+    <match>
+        <prefLabel>Lower Danube River Valley</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2010015497</lcshuri>
+        <gaccode>e-bu</gaccode>
+        <gaccode>e-rm</gaccode>
+        <gaccode>e-un</gaccode>
+    </match>
+    <match>
+        <prefLabel>Banat</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2008004564</lcshuri>
+        <gaccode>e-rm</gaccode>
+        <gaccode>e-hu</gaccode>
+        <gaccode>e-rb</gaccode>
+    </match>
+    <match>
+        <prefLabel>Europe, Italian-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh97008224</lcshuri>
+        <gaccode>e-it</gaccode>
+        <gaccode>e-vc</gaccode>
+        <gaccode>e-sm</gaccode>
+        <gaccode>e-sz</gaccode>
+    </match>
+    <match>
+        <prefLabel>Europe, German-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85045777</lcshuri>
+        <gaccode>e-gx</gaccode>
+        <gaccode>e-au</gaccode>
+        <gaccode>e-lh</gaccode>
+        <gaccode>e-lu</gaccode>
+        <gaccode>e-sz</gaccode>
+    </match>
+    <match>
+        <prefLabel>Caribbean, English-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh88005643</lcshuri>
+        <gaccode>nw</gaccode>
+        <gaccode>ncbh</gaccode>
+        <gaccode>s-gy</gaccode>
+        <gaccode>nwvi</gaccode>
+        <gaccode>nwvb</gaccode>
+    </match>
+    <match>
+        <prefLabel>Caribbean, French-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh2002006002</lcshuri>
+        <gaccode>s-fg</gaccode>
+        <gaccode>nwgp</gaccode>
+        <gaccode>nwmq</gaccode>
+        <gaccode>nwsc</gaccode>
+        <gaccode>nwst</gaccode>
+        <gaccode>nwht</gaccode>
+    </match>
+    <match>
+        <prefLabel>North America, French-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh99004497</lcshuri>
+        <gaccode>n-cn</gaccode>
+    </match>
+    <match>
+        <prefLabel>Africa, Spanish-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh98000856</lcshuri>
+        <gaccode>f-eg</gaccode>
+        <gaccode>f-ss</gaccode>
+        <gaccode>f-mr</gaccode>
+        <gaccode>f-sh</gaccode>
+    </match>
+    <match>
+        <prefLabel>Africa, English-speaking West</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh98001536</lcshuri>
+        <gaccode>f-gm</gaccode>
+        <gaccode>f-sl</gaccode>
+        <gaccode>f-lb</gaccode>
+        <gaccode>f-gh</gaccode>
+        <gaccode>f-nr</gaccode>
+    </match>
+    <match>
+        <prefLabel>Africa, Portuguese-speaking</prefLabel>
+        <lcshuri>http://id.loc.gov/authorities/subjects/sh85001652</lcshuri>
+        <gaccode>f-ao</gaccode>
+        <gaccode>lncv</gaccode>
+        <gaccode>f-pg</gaccode>
+        <gaccode>f-mz</gaccode>
+        <gaccode>f-sf</gaccode>
+    </match>
 </matches>;

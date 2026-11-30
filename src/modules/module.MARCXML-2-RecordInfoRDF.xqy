@@ -126,7 +126,14 @@ declare function marcxml2recordinfo:marcxml2ri(
                     $cDate,
 					"T00:00:00"
                     )
-
+    let $today:= fn:current-dateTime()
+    
+    let $createdDT :=
+                if ($createdDT castable as xs:dateTime and xs:dateTime( $createdDT ) lt $today) then
+			        $createdDT
+			    else 
+			         "1969-01-01T00:00:00"
+			    
     let $createdDT_element :=
             element ri:recordChangeDate { 
                 attribute rdf:datatype {'http://www.w3.org/2001/XMLSchema#dateTime'},

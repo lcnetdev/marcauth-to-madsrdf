@@ -27,6 +27,9 @@ xquery version "1.0";
 
 module namespace shared = 'info:lc/id-modules/shared#';
 
+declare namespace marcxml       = "http://www.loc.gov/MARC21/slim";
+declare namespace bflc   		= "http://id.loc.gov/ontologies/bflc/";
+
 (:~
 :   This function converts a YYYYMMDD or YYYYMM or YYYY date to 
 :   an EDTF date if possible.  It returns the newly formatted date if 
@@ -62,92 +65,53 @@ declare function shared:convert-YYYYMMDD-to-EDTF($d as xs:string) as xs:string
 
 
 (:~
-:   This function takes a string and attempts to return the most appropriate
-:   script code.
+:   This function takes a BFLC marcKey property and converts it to marcxml:datafield element.
 :
-:   @return iso-script-code as string
+:   @param  $marcKey         as string
+:   @return marcxml:datafield
 :)
-declare function shared:get-script($label) as xs:string {
+declare function shared:generate-datafield-from-marcKey($marcKey as xs:string) as element(marcxml:datafield)
+{
+  let $field := fn:substring($marcKey, 1, 3)
+  let $ind1 := fn:substring($marcKey, 4, 1)
+  let $ind2 := fn:substring($marcKey, 5, 1)
+  let $subfields := fn:tokenize(fn:substring($marcKey, 7), "\$")
+  return
+    element marcxml:datafield {
+      attribute tag {$field},
+      attribute ind1 {$ind1},
+      attribute ind2 {$ind2},
+      for $sf in $subfields
+      return
+        element marcxml:subfield {
+          attribute code { fn:substring($sf, 1, 1) },
+          fn:substring($sf, 2)
+        }
+    }
+};
 
-    let $label-codepoints := fn:string-to-codepoints($label)
-    let $script-chars := 
-        for $cp in $label-codepoints
-        return
-            if ($cp > 55215 and $cp < 55296) then
-                "Hang"
-            
-            else if ($cp > 44031 and $cp < 55204) then
-                "Hang"
-            
-            else if ($cp > 43359 and $cp < 43391) then
-                "Hang"
-                
-            else if ($cp > 19967 and $cp < 40960) then
-                "Hani"
-
-            else if ($cp > 12591 and $cp < 12688) then
-                "Hang"
-            
-            else if ($cp > 12447 and $cp < 12544 ) then
-                "Kana"
-
-            else if ($cp > 12351 and $cp < 12448 ) then
-                "Hira"
-
-            (: Support greek extended? :)
-            else if ($cp > 7935 and $cp < 8192) then
-                "Grek"
-            
-            else if ($cp > 4351 and $cp < 4608) then
-                "Hang"
-            
-            else if ($cp > 1535 and $cp < 1791) then
-                "Arab"
-            
-            else if ($cp > 1423 and $cp < 1536) then
-                "Hebr"
-            
-            else if ($cp > 1023 and $cp < 1280) then
-                "Cyrl"
-            
-            else if ($cp > 879 and $cp < 1024) then
-                "Grek"
-            
-            else if ($cp > 64 and $cp < 521) then
-                "Latn"
-        
-            else if ($cp > 65) then
-                "Zyyy"
-        
-            else
-                (: Periods, spaces, other punctuation, numbers :)
-                (: They don't count. :)
-                ()
-
-            
-            
-    let $otherscripts :=
-        <scripts>
-            {
-                for $k in ("Arab", "Cyrl", "Grek", "Hani", "Hang", "Hebr", "Hira")
-                let $c := fn:count($script-chars[. = $k])
-                where $c > 1
-                order by $c descending
-                return <script count="{$c}">{$k}</script>
-            }
-        </scripts>
-            
+(:~
+:   This function creates a BFLC marcKey property.
+:
+:   @param  $df         marcxml datafield element
+:   @return specially formatted marc key string
+:)
+declare function shared:generate-marcKey($df as element(marcxml:datafield)) as element(bflc:marcKey) {
+    let $f := xs:string($df/@tag)
+    let $ind1 := xs:string($df/@ind1)
+    let $ind2 := xs:string($df/@ind2)
+    let $bcp47 := fn:replace( xs:string($df/marcxml:subfield[@code eq '7' and fn:contains(., '(bcp47)')][1]), '\(bcp47\)', '' )
+    let $subfields :=
+        for $sf in $df/marcxml:subfield
+        return fn:concat('$', xs:string($sf/@code), xs:string($sf))
     return 
-        if ( fn:count($otherscripts/script) > 0 ) then
-            if ( fn:exists($otherscripts/script[. = "Kana"]) or fn:exists($otherscripts/script[. = "Hira"]) ) then
-                "Jpan"
-            else if (fn:exists($otherscripts/script[. = "Hang"]) and fn:exists($otherscripts/script[. = "Hani"]) ) then
-                "Kore"
+        element bflc:marcKey { 
+            if ($bcp47 ne "") then
+                attribute xml:lang {$bcp47}
             else
-                xs:string($otherscripts/script[1])
-        else
-            "Latn"
-    
+                (),
+            fn:concat($f, $ind1, $ind2, fn:string-join($subfields, '')) 
+        }
 };
 
 (:~
@@ -217,6 +181,22 @@ declare function shared:valid-edtf-date($d as xs:string) as xs:boolean
     
   else
     fn:false()
+};
+
+(:~
+:   This function rewrites HTTP URIs in order to determine
+:   the database uri fromthe HTTP uri.
+:
+:   @param  $uri      as xs:string is the URI
+:   @return link as string
+:)
+declare function shared:httpsuri-to-httpuri-for-id($uri as xs:string)
+    as xs:string
+{
+    if ( fn:starts-with($uri, "https://id.loc.gov") ) then
+        fn:concat( "http:", fn:substring-after($uri, ":") )
+    else
+        $uri
 };
 
 (:~

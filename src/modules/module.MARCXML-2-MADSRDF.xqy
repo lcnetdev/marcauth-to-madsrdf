@@ -58,8 +58,9 @@ import module namespace file            =   "http://expath.org/ns/file";
 
 (: MODULES :)
 import module namespace constants-countries-gacs           = "info:lc/id-modules/constants-countries-gacs#" at "../constants/constants-countries-gacs.xqy";
-import module namespace marcxml2recordinfo = "info:lc/id-modules/recordInfoRDF#" at "module.MARCXML-2-RecordInfoRDF.xqy";
-import module namespace shared             = 'info:lc/id-modules/shared#' at "../helpers/module.Shared.xqy";
+import module namespace marcxml2recordinfo  = "info:lc/id-modules/recordInfoRDF#" at "module.MARCXML-2-RecordInfoRDF.xqy";
+import module namespace shared              = 'info:lc/id-modules/shared#' at "../helpers/module.Shared.xqy";
+import module namespace bcp47helpers        = 'info:lc/id-modules/bcp47helpers#' at "../helpers/module.BCP47Helpers.xqy";
 
 (: NAMESPACES :)
 declare namespace marcxml       = "http://www.loc.gov/MARC21/slim";
@@ -81,6 +82,8 @@ declare namespace s             = "http://www.w3.org/2005/xpath-functions";
 declare variable $marcxml2madsrdf:authSchemeMap := (
         <authSchemeMaps>
             <authScheme abbrev="subjects">authorities/subjects/</authScheme>
+            <authScheme abbrev="subjectentities">entities/subjects/</authScheme>
+            <authScheme abbrev="childrenssubjectentities">entities/childrensSubjects/</authScheme>
             <authScheme abbrev="childrensSubjects">authorities/childrensSubjects/</authScheme>
             <authScheme abbrev="genreForms">authorities/genreForms/</authScheme>
             <authScheme abbrev="names">authorities/names/</authScheme>
@@ -526,8 +529,20 @@ as element(rdf:RDF)
 {
     let $marc001 := fn:replace( $marcxml/marcxml:controlfield[@tag='001'] , ' ', '')
     (: LC Specific :)
+    let $entity-scheme:=if ($marcxml/marcxml:datafield[@tag='985']/marcxml:subfield[@code='e']="LCSH entity") then
+                            "subjectentities"
+                        else if ($marcxml/marcxml:datafield[@tag='985']/marcxml:subfield[@code='e']="CYAC entity") then
+                            "childrenssubjectentities"
+                        else ()
     let $scheme :=
-        if (fn:substring($marc001, 1, 1) eq 's') then
+      (:  if (fn:substring($marc001, 1, 2) eq 'se') then
+            "subjectentities"
+         else    if (fn:substring($marc001, 1, 3) eq 'cse') then
+            "childrenssubjectentities"
+            :)
+        if ($entity-scheme="subjectentities" or $entity-scheme="childrenssubjectentities") then
+            $entity-scheme
+        else if (fn:substring($marc001, 1, 1) eq 's') then
             "subjects"
         else if (fn:substring($marc001, 1, 1) eq 'n') then
             "names"
@@ -552,7 +567,7 @@ as element(rdf:RDF)
         else ()
     (: LC Specific :)
     let $df682 := $marcxml/marcxml:datafield[@tag='682'][1] (: can there every be more than one? :)
- 
+
     let $leader_pos05 := fn:substring($marcxml/marcxml:leader, 6 ,1)
 
     let $deleted :=
@@ -566,7 +581,7 @@ as element(rdf:RDF)
     let $df1xx_sf_counts := fn:count($df1xx/marcxml:subfield)
     let $df1xx_sf_two_code := $df1xx/marcxml:subfield[2]/@code
     let $authoritativeLabel := marcxml2madsrdf:generate-label($df1xx,$df1xx_suffix)
-    let $bflcMarcKey := marcxml2madsrdf:generate-marcKey($df1xx)
+    let $bflcMarcKey := shared:generate-marcKey($df1xx)
 
     let $authorityType :=
 			if ($scheme="demographicTerms") then
@@ -616,35 +631,30 @@ as element(rdf:RDF)
             }}
          else()
 
-    let $creationDate :=
+    let $dates :=
         for $cd in $marcxml/marcxml:datafield[@tag='046']
-        let $source:=if ($cd/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($cd/marcxml:subfield[@code='2']),") ") else ("")
+        let $source := xs:string($cd/marcxml:subfield[@code='2'])
+        let $datatype := 
+            if ($source eq "edtf") then
+                attribute rdf:datatype {"http://id.loc.gov/datatypes/edtf"}
+            else
+                ()
         return
-            (if ($cd/marcxml:subfield[@code='k']) then
-                 element madsrdf:creationDateStart {
-                    element skos:Concept {
-                       element rdfs:label{fn:concat($source, $cd/marcxml:subfield[@code='k']/text())},
-                       for $sf in $cd/marcxml:subfield[fn:matches(@code, '(u|v)')]
-                       return
-                          element madsrdf:hasSource {
-                             element madsrdf:Source{
-                                element rdfs:label {$sf/text()}
-                           }}
-                   }}
-               else (),
-             if ($cd/marcxml:subfield[@code='l']) then
-                 element madsrdf:creationDateEnd {
-                    element skos:Concept {
-                       element rdfs:label{fn:concat($source, $cd/marcxml:subfield[@code='l']/text())},
-                       for $sf in $cd/marcxml:subfield[fn:matches(@code, '(u|v)')]
-                       return
-                          element madsrdf:hasSource {
-                             element madsrdf:Source{
-                                element rdfs:label {$sf/text()}
-                           }}
-                   }}
-             else ()
-             )
+            for $sf in $cd/marcxml:subfield[fn:matches(@code, "k|l")]
+            let $c := xs:string($sf/@code)
+            let $element := 
+                if ( $c eq "k" ) then
+                    "madsrdf:creationDateStart"
+                else if ( $c eq "l" ) then
+                    "madsrdf:creationDateEnd"
+                else
+                    ""
+            where $element ne ""
+            return 
+                element {$element} {
+                    $datatype,
+                    xs:string($sf)
+                }
 
 (:    let $formOfWork :=
         for $ev in $marcxml/marcxml:datafield[@tag='380']
@@ -666,11 +676,24 @@ as element(rdf:RDF)
     let $formOfWork :=
         for $ev in $marcxml/marcxml:datafield[@tag='380']
 	    let $source:=if ($ev/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($ev/marcxml:subfield[@code='2']),") ") else ("")
-         return element madsrdf:elementList {
+         return 
+        (: element madsrdf:elementList {
             attribute rdf:parseType {"Collection"},
             for $sf in $ev/marcxml:subfield[@code='a']
              return element madsrdf:GenreFormElement {
                 element madsrdf:elementValue {fn:concat($source,$sf/text())}
+                },
+            for $sf in $ev/marcxml:subfield[@code='0']
+            return
+              element madsrdf:hasSource {
+               element madsrdf:Source{
+                 element rdfs:label {$sf/text()}
+                }}
+            }:)
+            element madsrdf:hasCharacteristic {            
+            for $sf in $ev/marcxml:subfield[@code='a']
+             return element madsrdf:GenreForm {
+                 element rdfs:label  {fn:concat($source,$sf/text())}
                 },
             for $sf in $ev/marcxml:subfield[@code='0']
             return
@@ -695,7 +718,7 @@ as element(rdf:RDF)
                                  element rdfs:label {$sf/text()}
                              }}
                      }}
-             )
+           )
 
     let $hasCharacteristic :=
         for $hc in $marcxml/marcxml:datafield[@tag='381']
@@ -715,24 +738,69 @@ as element(rdf:RDF)
                    }}
             )
 
-    let $df4xx := $marcxml/marcxml:datafield[fn:starts-with(@tag,'4')]
-    let $variants :=
-        for $df in $df4xx
-        return element madsrdf:hasVariant { marcxml2madsrdf:create-variant($df, $scheme) }
-    
-    let $scriptsPresent := fn:distinct-values( $variants/madsrdf:*/madsrdf:variantLabel/@xml:lang[fn:contains(.,'-') and fn:not(fn:contains(., '-Latn'))] )
-    let $preferredLabels := 
-        for $sp in $scriptsPresent
-        let $vLabels := $variants/madsrdf:*/madsrdf:variantLabel[@xml:lang eq $sp]
-        let $vLabelsSorted := 
-            for $vl in $vLabels
-            order by fn:string-length( xs:string($vl) ) descending
-            return $vl
+    let $v4xx := 
+        for $df at $pos in $marcxml/marcxml:datafield[fn:starts-with(@tag,'4')]
         return 
-            element madsrdf:authoritativeLabel {
-                $vLabelsSorted[1]/@*,
-                xs:string($vLabelsSorted[1])
+            element marcxml:datafield {
+                $df/@*,
+                attribute pos {$pos},
+                $df/marcxml:subfield
             }
+    let $variants :=
+        for $df in $v4xx
+        let $v := marcxml2madsrdf:create-variant($df, $scheme)
+        order by xs:integer($df/@pos) ascending
+        return $v
+
+    let $langScriptsPresent := fn:distinct-values( $variants/madsrdf:*/madsrdf:variantLabel/@xml:lang[
+                                                                            fn:not(fn:starts-with(. , 'und-')) and 
+                                                                            fn:not(fn:contains(., '-latn')) and
+                                                                            fn:matches(., "^([a-z]{2}|[a-z]{3})-[a-z]{4}$")
+                                                                    ] )
+    let $scriptsPresent := fn:distinct-values( $variants/madsrdf:*/madsrdf:variantLabel/@xml:lang[
+                                                                            fn:starts-with(. , 'und-') and 
+                                                                            fn:not(fn:contains(., '-latn'))
+                                                                    ] )
+    let $scriptsPresent := 
+        for $sp in $scriptsPresent
+        let $script := fn:substring-after($sp, '-')
+        let $langScriptPresent := some $el in $langScriptsPresent satisfies fn:contains($el, $script)
+        where fn:not($langScriptPresent)
+        return $sp
+    let $latinScriptLanguages := fn:distinct-values( $variants/madsrdf:*/madsrdf:variantLabel/@xml:lang[
+                                                                            fn:not(fn:starts-with(. , 'und-')) and 
+                                                                            fn:contains(., '-latn')
+                                                                    ] )
+
+    let $preferredLabels :=
+        for $sp in ($langScriptsPresent, $scriptsPresent, $latinScriptLanguages)
+        let $foundVariants := 
+            for $v in $variants
+            where $v/madsrdf:*/bflc:marcKey[@xml:lang eq $sp]
+            return $v/madsrdf:*
+        let $foundPreferred := $foundVariants[
+                                        fn:matches(bflc:marcKey, "^4[0145678]{2}[0-9 ]{1}1") or 
+                                        fn:matches(bflc:marcKey, "^4301[0-9 ]{1}")
+                                    ][1]
+        let $foundPreferredTest := $foundVariants[fn:contains(bflc:marcKey, "$7(dpecou)Preferred variant")][1]
+        let $preferredVariant := 
+            if ( fn:not(fn:empty($foundPreferred)) ) then
+                $foundPreferred
+            else if ( fn:not(fn:empty($foundPreferredTest)) ) then
+                $foundPreferredTest
+            else
+                $foundVariants[1]
+        return
+            if ($preferredVariant ) then
+             (
+                 element madsrdf:authoritativeLabel {
+                     $preferredVariant/madsrdf:variantLabel/@*,
+                     xs:string($preferredVariant/madsrdf:variantLabel)
+                 },
+                 $preferredVariant/bflc:marcKey
+             )
+            else 
+                ()
 
 
     let $df4xx_w := $marcxml/marcxml:datafield[fn:starts-with(@tag,'4') and marcxml:subfield[1]/@code="w"]
@@ -759,8 +827,8 @@ as element(rdf:RDF)
            (: let $viaf_uri := fn:concat("http://viaf.org/viaf/sourceID/LC%7C", xs:string($marcxml/marcxml:controlfield[@tag='001']), "#skos:Concept"):)
            let $df010a := xs:string($marcxml/marcxml:datafield[@tag='010']/marcxml:subfield[@code='a'])
            let $df010a := fn:replace($df010a, "^[ ]+|[ ]+$", "")
-           let $df010a := fn:replace($df010a, "[ ]", "+")
-           let $viaf_uri := fn:concat("http://viaf.org/viaf/sourceID/LC%7C", $df010a, "#skos:Concept")
+           (: let $df010a := fn:replace($df010a, "[ ]", "%20") :)
+           let $viaf_uri := fn:concat("http://viaf.org/en/viaf/LC%7C", fn:encode-for-uri($df010a))
             return <madsrdf:hasExactExternalAuthority rdf:resource="{$viaf_uri}"/>
         else
             ()
@@ -812,7 +880,7 @@ as element(rdf:RDF)
 
     let $identifiers :=
         (
-            if ( fn:not(fn:contains($marc001, '-781')) ) then
+            if ( fn:not(fn:contains($marc001, '-781')) and $marcxml/marcxml:datafield[@tag eq "010"] ) then
                 element identifiers:lccn { fn:normalize-space($marcxml/marcxml:datafield[@tag eq "010"][1]/marcxml:subfield[@code eq "a"][1]) }
             else
                 (),
@@ -849,6 +917,11 @@ as element(rdf:RDF)
                 attribute rdf:resource {'http://id.loc.gov/authorities/subjects/collection_SubdivideGeographically'}
 
             }
+       else if ($marc008_pos6 eq " ") then
+            element madsrdf:isMemberOfMADSCollection {
+                attribute rdf:resource {'http://id.loc.gov/authorities/subjects/collection_NoGeographicSubdivisions'}
+
+            }
         else ()
 
     let $marc008_pos9 := fn:substring($marcxml/marcxml:controlfield[@tag='008'], 10 ,1)
@@ -857,6 +930,18 @@ as element(rdf:RDF)
             element madsrdf:isMemberOfMADSCollection {
                 attribute rdf:resource {'http://id.loc.gov/authorities/names/collection_NamesAuthorizedHeadings'}
         }
+       (: else if (fn:substring($marc001,1, 2) eq "se") then:)
+       else if ($entity-scheme="subjectentities") then
+        (: entities/subjects:)
+            element madsrdf:isMemberOfMADSCollection {
+                attribute rdf:resource {'http://id.loc.gov/entities/subjects/collection_SubjectEntities'}
+            }
+       (:     else if (fn:substring($marc001,1, 3) eq "cse") then:)
+       else if ($entity-scheme="childrenssubjectentities") then
+        (: entities/childrenssubjects:)
+            element madsrdf:isMemberOfMADSCollection {
+                attribute rdf:resource {'http://id.loc.gov/entities/subjects/collection_ChildrensSubjectEntities'}
+            }
         else if ($marc008_pos9 eq 'a' and $scheme eq "subjects" and fn:substring($marc001,1, 2) eq "sh") then
             element madsrdf:isMemberOfMADSCollection {
                 attribute rdf:resource {'http://id.loc.gov/authorities/subjects/collection_LCSHAuthorizedHeadings'}
@@ -910,7 +995,7 @@ as element(rdf:RDF)
         else if ($marc008_pos17 eq 'e') then
             element madsrdf:isMemberOfMADSCollection {
                 attribute rdf:resource {'http://id.loc.gov/authorities/subjects/collection_LanguageSubdivisions'}
-            }
+            }       
         else ()
 
      let $frbr_kind:= (:100, 110, 100 with $t is a title or nametitle 130 with anything is a title. if it has a language or arrangement, it's an expression, otherwise, it's a work:)
@@ -979,6 +1064,26 @@ as element(rdf:RDF)
                 },
                 element madsrdf:isMemberOfMADSCollection {
                     attribute rdf:resource {'http://id.loc.gov/authorities/subjects/collection_LCSH_Childrens'}
+                }
+            )
+        (:else      if (fn:substring( $marc001 , 1 , 3 )='se-') then:)
+        else if ($entity-scheme="subjectentities") then
+            (
+                element madsrdf:isMemberOfMADSScheme {
+                    attribute rdf:resource {'http://id.loc.gov/entities/subjects'}
+                },
+                element madsrdf:isMemberOfMADSCollection {
+                    attribute rdf:resource {'http://id.loc.gov/entities/subjects/collection_LCSH_General'}
+                }
+            )
+       (: else if (fn:substring( $marc001 , 1 , 4 )='cse-') then:)
+       else if ($entity-scheme="childrenssubjectentities") then
+            (
+                element madsrdf:isMemberOfMADSScheme {
+                    attribute rdf:resource {'http://id.loc.gov/entities/childrensSubjects'}
+                },
+                element madsrdf:isMemberOfMADSCollection {
+                    attribute rdf:resource {'http://id.loc.gov/entities/subjects/collection_LCSH_Childrens'}
                 }
             )
         else if ( fn:contains($marc001_prefix, "n") ) then
@@ -1061,7 +1166,12 @@ as element(rdf:RDF)
             "childrensSubjects"
         else
             $scheme
-
+    (: remove subject entity prefixes from 001:)
+    (:let $marc001:=if(fn:starts-with($marc001,"se-") ) then
+                    fn:substring-after($marc001,"se-")
+                else if(fn:starts-with($marc001,"cse-") ) then
+                       fn:substring-after($marc001,"cse-")
+                       else $marc001:)
     let $rdf :=
         if ($deleted) then
             let $variant :=
@@ -1074,6 +1184,12 @@ as element(rdf:RDF)
                     element rdf:type {
                         attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , "DeprecatedAuthority") }
                     },
+                    if ($scheme="subjectentities" or $scheme="childrenssubjectentities") then
+                        element rdf:type {
+                            attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , "Topic") }
+                        }
+                    else ()
+                    ,
                 (:
                 This makes Variant the root element, and the MADSType part of rdf:type
                 element {"Variant"} {
@@ -1114,6 +1230,11 @@ as element(rdf:RDF)
                         attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , fn:replace($authorityType, "madsrdf:", "") ) }
                     },
                 :)
+                if ($scheme="subjectentities" or $scheme="childrenssubjectentities") then
+                        element rdf:type {
+                            attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , "Topic") }
+                        }
+                    else (),
                     element madsrdf:authoritativeLabel {
                     if ($scheme eq "names") then
                         text {$authoritativeLabel}
@@ -1122,7 +1243,7 @@ as element(rdf:RDF)
                         text {$authoritativeLabel}
                      )
                     },
-                    
+
                     $preferredLabels,
 
                     $componentList,
@@ -1143,7 +1264,7 @@ as element(rdf:RDF)
                     $rwoClass,
                     $jurisdiction,
                     $fullerName,
-                    $creationDate,
+                    $dates,
                     $formOfWork,
                     $workOrigin,
                     $hasCharacteristic,
@@ -1161,36 +1282,36 @@ as element(rdf:RDF)
                 }
             return $authority
     (:Debug
-    let $_ := 
+    let $_ :=
         if ($leader_pos05 = "d") then
             file:append-text-lines("df682.log", fn:concat("leader pos05", ": ", $leader_pos05))
         else ()
-     let $_ := 
+     let $_ :=
         if ($leader_pos05 = "d") then
             file:append-text-lines("df682.log", fn:concat("$deleted", ": ", $deleted))
-        else () 
+        else ()
     :)
     (:Debug
-    let $_ := 
-        if ($leader_pos05 = "d") then 
+    let $_ :=
+        if ($leader_pos05 = "d") then
         for $code in $df682/*
             return
                 file:append-text-lines("df682.log", fn:concat($code/@*, ": ", $code))
         else ()
      :)
     (:Debug
-    let $_ := 
-        if ($leader_pos05 = "d") then 
-             file:append-text("df682.log", 
+    let $_ :=
+        if ($leader_pos05 = "d") then
+             file:append-text("df682.log",
                 serialize($rdf,
                  <output:serialization-parameters>
                     <output:indent value="yes"/>
                     <output:method value="xml"/>
                     <output:omit-xml-declaration value="no"/>
-                </output:serialization-parameters>               
+                </output:serialization-parameters>
                 ))
         else():)
-        
+
     return <rdf:RDF
 				xmlns:marcxml       = 	"http://www.loc.gov/MARC21/slim"
 				xmlns:skos			=	"http://www.w3.org/2004/02/skos/core#"
@@ -1224,7 +1345,7 @@ declare function marcxml2madsrdf:create-classifications($marc053 as element()) a
         else
             xs:boolean(0)
     let $assignedByOther :=
-        if ($marc053/@ind2 eq '4') then
+        if ($marc053/@ind2 eq '4' and fn:exists($marc053/marcxml:subfield[@code eq '5'])) then
             (: LC assigned means LC Classification :)
             xs:boolean(1)
         else
@@ -1245,6 +1366,10 @@ declare function marcxml2madsrdf:create-classifications($marc053 as element()) a
         element madsrdf:classification {
             element lcc:ClassNumber {
                 element madsrdf:code {$text},
+                
+                for $c in $marc053/marcxml:subfield[@code eq 'c']
+                return element rdfs:label {xs:string($c)},
+                
                 if ($assignedByLC) then
                     <bf:assigner rdf:resource="http://id.loc.gov/vocabulary/organizations/dlc" />
                 else if ($assignedByOther and fn:exists($marc053/marcxml:subfield[@code = '5'])) then
@@ -1704,7 +1829,7 @@ declare function marcxml2madsrdf:create-relation($df as element(), $scheme) as e
             let $u := xs:string($df/marcxml:subfield[@code='0'][1])
             return
                 if (shared:validate-uri($u)) then
-                    attribute rdf:about {$u}
+                    attribute rdf:about { shared:httpsuri-to-httpuri-for-id($u) }
                 else if ( fn:contains($u, "(DLC)") ) then
                     attribute rdf:about { fn:concat("http://id.loc.gov/authorities/names/", fn:replace($u, ' |\(DLC\)', '')) }
                 else
@@ -1977,7 +2102,7 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
                 let $dateElement :=
                     if ($dtype eq "edtf" and shared:valid-edtf-date($d)) then
                         element {$prop} {
-                            attribute rdf:datatype {"http://id.loc.gov/datatypes/edtf/EDTF"},
+                            attribute rdf:datatype {"http://id.loc.gov/datatypes/edtf"},
                             $d
                         }
                     else
@@ -1985,7 +2110,7 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
                         return
                             if($convertedD ne "") then
                                 element {$prop} {
-                                    attribute rdf:datatype {"http://id.loc.gov/datatypes/edtf/EDTF"},
+                                    attribute rdf:datatype {"http://id.loc.gov/datatypes/edtf"},
                                     $convertedD
                                 }
                             else
@@ -2002,13 +2127,7 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
 
             (: 368 :)
             for $df in $df368[marcxml:subfield[fn:matches(@code, "[abcd]")]]
-            let $source :=
-                if ($df/marcxml:subfield[@code='2'][1] = 'lcsh') then
-                    element madsrdf:isMemberOfMADSScheme {
-                        attribute rdf:resource {"http://id.loc.gov/authorities/subjects"}
-                    }
-                else
-                    ()
+            let $source := marcxml2madsrdf:_getRWOElementSource($df)
             let $sfContent := $df/marcxml:subfield[fn:matches(@code, "[abcd]")][1]
             let $code := xs:string($sfContent/@code)
             let $elementName :=
@@ -2020,149 +2139,237 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
                 element {$elementName} {
                     element skos:Concept {
                         if ($df/marcxml:subfield[@code='0'][1] != '') then
-                            attribute rdf:about { xs:string($df/marcxml:subfield[@code='0'][1]) }
+                            attribute rdf:about { shared:httpsuri-to-httpuri-for-id(xs:string($df/marcxml:subfield[@code='0'][1])) }
                         else
                             ()
                         ,
                         element rdfs:label { xs:string($sfContent) },
-                        if ($df/marcxml:subfield[@code='1'][1] = '') then
-                            $source
-                        else
-                            ()
+                        $source,
+                        for $sf1 in $df/marcxml:subfield[@code='1']
+                        return 
+                            element madsrdf:identifiesRWO {
+                                attribute rdf:resource { shared:httpsuri-to-httpuri-for-id(xs:string($sf1)) }
+                            }
                     }
                 },
 
             (: 370 :)
-            for $df in $df370[marcxml:subfield[fn:matches(@code, "[abcef]")]]
-            let $source :=
-                if (fn:not(fn:exists($df/marcxml:subfield[@code='0'][1])) and $df/marcxml:subfield[@code='2'][1] = 'naf') then
-                    element madsrdf:isMemberOfMADSScheme {
-                        attribute rdf:resource {"http://id.loc.gov/authorities/names"}
-                    }
-                else
-                    ()
-            let $sfContent := $df/marcxml:subfield[fn:matches(@code, "[abcef]")][1]
-            let $code := xs:string($sfContent/@code)
-            let $elementName :=
-                if ( $code eq "a" ) then
-                    "madsrdf:birthPlace"
-                else if ( $code eq "a" ) then
-                    "madsrdf:deathPlace"
-                else
-                    "madsrdf:associatedLocale"
-            return
-                element {$elementName} {
-                    element madsrdf:Geographic {
-                        if ($df/marcxml:subfield[@code='1'][1] != '') then
-                            attribute rdf:about { xs:string($df/marcxml:subfield[@code='1'][1]) }
-                        else if ($df/marcxml:subfield[@code='0'][1] != '') then
-                            (
-                                attribute rdf:about { xs:string($df/marcxml:subfield[@code='0'][1]) },
-                                $source
-                            )
-                        else
-                            $source
-                        ,
-                        element rdfs:label { xs:string($sfContent) },
-                        if ($df/marcxml:subfield[@code='1'][1] = '' and $df/marcxml:subfield[@code='0'][1] != '') then
-                            $source
-                        else
-                            ()
-                    }
-                },
+           for $df in $df370[marcxml:subfield[fn:matches(@code, "[abcef]")]]
+    
+            let $source :=  marcxml2madsrdf:_getRWOElementSource($df)
+            let $sfcount:=fn:count($df/marcxml:subfield[fn:matches(@code, "[abcef]")])
+            for $sf in $df/marcxml:subfield[fn:matches(@code, "[abcef]")]
+                let $sfContent := fn:string($sf)
+                let $code := xs:string($sf/@code)
+                let $elementName :=
+                    if ( $code eq "a" ) then
+                        "madsrdf:birthPlace"
+                    else if ( $code eq "b" ) then
+                        "madsrdf:deathPlace"
+                    else (: e and f:)
+                        "madsrdf:associatedLocale"
+                return
+                    element {$elementName} {
+                        element madsrdf:Geographic {
+                            if ($df/marcxml:subfield[@code='0'][1] != '' and $sfcount eq 1 ) then
+                                attribute rdf:about { shared:httpsuri-to-httpuri-for-id(xs:string($df/marcxml:subfield[@code='0'][1])) }
+                            else
+                                ()
+                            ,
+                            element rdfs:label { xs:string($sfContent) },
+                            $source,
+                            if ( $sfcount eq 1 ) then
+                              for $sf1 in $df/marcxml:subfield[@code='1']
+                                return 
+                                    element madsrdf:identifiesRWO {
+                                        attribute rdf:resource { shared:httpsuri-to-httpuri-for-id(xs:string($sf1)) }
+                                    }
+                           else ()
+                        }
+                    },
 
             for $sf in $df371
-             return
-                   element madsrdf:hasAffiliation {
-                   element madsrdf:Affiliation {
-                   element madsrdf:hasAffiliationAddress {
-                       element madsrdf:Address {
-                         for $sfa at $i in $sf/marcxml:subfield[@code='a']
-                            return
-                                 ( if ($i =1)  then
-                                           element madsrdf:streetAddress {$sfa[1]/text()}
-                                   else element madsrdf:extendedAddress {$sfa/text()}
-                                  ),
-                         if ($sf/marcxml:subfield[@code='b']) then
-                              element madsrdf:city {$sf/marcxml:subfield[@code='b']/text()}
-                         else (),
-                         if ($sf/marcxml:subfield[@code='c']) then
-                              element madsrdf:state {$sf/marcxml:subfield[@code='c']/text()}
-                         else (),
-                         if ($sf/marcxml:subfield[@code='d']) then
-                              element madsrdf:country {$sf/marcxml:subfield[@code='d']/text()}
-                         else (),
-                         if ($sf/marcxml:subfield[@code='e']) then
-                              element madsrdf:postcode{$sf/marcxml:subfield[@code='e']/text()}
-                         else ()
-                       }},
-                       for $esf in $sf/marcxml:subfield[@code='m']
-                         return
-                             element madsrdf:email {$esf/text()},
-                       for $so in $sf/marcxml:subfield[fn:matches(@code,'(v|u)')]
-                         return
+            return
+                element madsrdf:hasAffiliation {
+                    element madsrdf:Affiliation {
+                        element madsrdf:hasAffiliationAddress {
+                            element madsrdf:Address {
+                                for $sfa at $i in $sf/marcxml:subfield[@code='a']
+                                return
+                                    if ($i =1)  then
+                                        element madsrdf:streetAddress {$sfa[1]/text()}
+                                    else 
+                                        element madsrdf:extendedAddress {$sfa/text()}
+                                ,
+                                
+                                if ($sf/marcxml:subfield[@code='b']) then
+                                    element madsrdf:city {$sf/marcxml:subfield[@code='b']/text()}
+                                else 
+                                    (),
+                                if ($sf/marcxml:subfield[@code='c']) then
+                                    element madsrdf:state {$sf/marcxml:subfield[@code='c']/text()}
+                                else 
+                                    (),
+                                if ($sf/marcxml:subfield[@code='d']) then
+                                    element madsrdf:country {$sf/marcxml:subfield[@code='d']/text()}
+                                else
+                                    (),
+                                if ($sf/marcxml:subfield[@code='e']) then
+                                    element madsrdf:postcode{$sf/marcxml:subfield[@code='e']/text()}
+                                else ()
+                            }
+                        },
+                        
+                        for $esf in $sf/marcxml:subfield[@code='m']
+                        return element madsrdf:email {$esf/text()},
+                        
+                        for $so in $sf/marcxml:subfield[fn:matches(@code,'(v|u)')]
+                        return
                             element madsrdf:hasSource {
-                              element madsrdf:Source{
-                                element rdfs:label {$so/text()}
-                            }}
-                }},
+                                element madsrdf:Source{
+                                    element rdfs:label {$so/text()}
+                                }
+                            }
+                    }
+                },
+            
             for $df in $df372
-			 	let $source:=if ($df/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($df/marcxml:subfield[@code='2']),") ") else ("")
-                return
-                  (for $sf in $df/marcxml:subfield[fn:matches(@code, '(a|s|t)')]
-                        return element madsrdf:fieldOfActivity {
-                                   element skos:Concept {
-                                    element rdfs:label {fn:concat($source, $sf/text())},
-                                    for $sf in $df/marcxml:subfield[fn:matches(@code,'(v|u|0)')]
-                                      return
-                                        element madsrdf:hasSource {
-                                            element madsrdf:Source{
-                                               element rdfs:label {$sf/text()}
-                                        }}
-                                  }}
-                  ),
-            for $df in $df373
-             let $source:=if ($df/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($df/marcxml:subfield[@code='2']),") ") else ("")
-             return
-                      element madsrdf:hasAffiliation {
-                           element madsrdf:Affiliation {
-                            for $a in $df/marcxml:subfield[@code='a']
-                                return
-                                   element madsrdf:organization {
-                                    element madsrdf:Organization{
-                                        element rdfs:label {fn:concat($source, $a/text())}
-                                   }},
-                             if ($df/marcxml:subfield[@code='s']) then
-                                   element madsrdf:affiliationStart {
-                                    $df/marcxml:subfield[@code='s']/text()}
-                             else (),
-                             if ($df/marcxml:subfield[@code='t']) then
-                                   element madsrdf:affiliationEnd {
-                                    $df/marcxml:subfield[@code='t']/text()}
-                             else (),
-                             for $sf in $df/marcxml:subfield[fn:matches(@code, '(u|v|0)')]
-                                return
-                                   element madsrdf:hasSource {
-                                     element madsrdf:Source{
-                                       element rdfs:label {$sf/text()}
-                                   }}
-                           }},
-            for $df in $df374
-				let $source:=if ($df/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($df/marcxml:subfield[@code='2']),") ") else ("")
-                return
-                   ( for $sf in $df/marcxml:subfield[@code='a']
-                        return element madsrdf:occupation {
-                                element madsrdf:Occupation {
-                                    element rdfs:label {fn:concat($source,$sf/text())},
-                                    for $sf in $df/marcxml:subfield[fn:matches(@code, '(u|v|0)')]
-                                        return
-                                           element madsrdf:hasSource {
-                                             element madsrdf:Source{
-                                               element rdfs:label {$sf/text()}
-                                           }}
-
-                                }}
-                    ),
+			let $source := marcxml2madsrdf:_getRWOElementSource($df)
+            let $activityStart := 
+                for $sf in $df/marcxml:subfield[@code eq "s"]
+                return element madsrdf:activityStartDate { xs:string($sf) }
+            let $activityEnd := 
+                for $sf in $df/marcxml:subfield[@code eq "t"]
+                return element madsrdf:activityEndDate { xs:string($sf) }
+                
+            return
+                for $sf in $df/marcxml:subfield[@code eq "a"]
+                return 
+                    element madsrdf:fieldOfActivity {
+                        element rdf:Description {
+                            element madsrdf:fieldOfActivity {
+                                element skos:Concept {
+                                    if  (
+                                            $df/marcxml:subfield[@code='0'][1] != '' and 
+                                            fn:starts-with($df/marcxml:subfield[@code='0'][1], "http")
+                                        ) then
+                                        attribute rdf:about { shared:httpsuri-to-httpuri-for-id(xs:string($df/marcxml:subfield[@code='0'][1])) }
+                                    else
+                                        ()
+                                    ,
+                                    element rdfs:label {$sf/text()},
+                                    $source,
+                                    if  (
+                                            $df/marcxml:subfield[@code='0'][1] != '' and 
+                                            fn:not(fn:starts-with($df/marcxml:subfield[@code='0'][1], "http"))
+                                        ) then
+                                        element madsrdf:hasIdentifier {
+                                            element madsrdf:Identifier {
+                                                element madsrdf:idValue { fn:replace(xs:string($df/marcxml:subfield[@code='0'][1]), '\(OCoLC\)', '') }
+                                            }
+                                        }
+                                    else
+                                        ()
+                                }
+                            },
+                            $activityStart,
+                            $activityEnd,
+                            for $sf in $df/marcxml:subfield[@code='v']
+                            return element madsrdf:editorialNote {$sf/text()}
+                        }
+                    }
+            ,
+            
+            for $sf in $df373/marcxml:subfield[@code eq "a"]
+            let $df := $sf/parent::marcxml:datafield
+            let $source := marcxml2madsrdf:_getRWOElementSource($df)
+            let $start := 
+                for $sf in $df/marcxml:subfield[@code eq "s"]
+                return element madsrdf:affiliationStart { xs:string($sf) }
+            let $end := 
+                for $sf in $df/marcxml:subfield[@code eq "t"]
+                return element madsrdf:affiliationEnd { xs:string($sf) }
+            return
+                element madsrdf:hasAffiliation {
+                    element madsrdf:Affiliation {
+                        element madsrdf:organization {
+                            element madsrdf:Organization {
+                                if  (
+                                    $df/marcxml:subfield[@code='0'][1] != '' and 
+                                    fn:starts-with($df/marcxml:subfield[@code='0'][1], "http")
+                                ) then
+                                    attribute rdf:about { shared:httpsuri-to-httpuri-for-id(xs:string($df/marcxml:subfield[@code='0'][1])) }
+                                else
+                                    ()
+                                ,
+                                element rdfs:label { xs:string($sf) },
+                                if  (
+                                    $df/marcxml:subfield[@code='0'][1] != '' and 
+                                    fn:not(fn:starts-with($df/marcxml:subfield[@code='0'][1], "http"))
+                                ) then
+                                    element madsrdf:hasIdentifier {
+                                        element madsrdf:Identifier {
+                                            element madsrdf:idValue { fn:replace(xs:string($df/marcxml:subfield[@code='0'][1]), '\(OCoLC\)', '') }
+                                        }
+                                    }
+                                else
+                                    (),
+                                $source
+                            }
+                        },
+                        $start,
+                        $end,
+                        for $sf in $df/marcxml:subfield[@code='v']
+                        return element madsrdf:editorialNote {$sf/text()}
+                    }
+                }
+            ,
+            for $sf in $df374/marcxml:subfield[@code eq "a"]
+            let $df := $sf/parent::marcxml:datafield
+            let $source := marcxml2madsrdf:_getRWOElementSource($df)
+            let $start := 
+                for $sf in $df/marcxml:subfield[@code eq "s"]
+                return element madsrdf:affiliationStart { xs:string($sf) }
+            let $end := 
+                for $sf in $df/marcxml:subfield[@code eq "t"]
+                return element madsrdf:affiliationEnd { xs:string($sf) }
+            return 
+                element madsrdf:occupation {
+                    element rdf:Description {
+                        element madsrdf:occupation {
+                            element madsrdf:Occupation {
+                                if  (
+                                    $df/marcxml:subfield[@code='0'][1] != '' and 
+                                    fn:starts-with($df/marcxml:subfield[@code='0'][1], "http")
+                                ) then
+                                    attribute rdf:about { shared:httpsuri-to-httpuri-for-id(xs:string($df/marcxml:subfield[@code='0'][1])) }
+                                else
+                                    ()
+                                ,
+                                element rdfs:label { xs:string($sf) },
+                                $source,
+                                if  (
+                                    $df/marcxml:subfield[@code='0'][1] != '' and 
+                                    fn:not(fn:starts-with($df/marcxml:subfield[@code='0'][1], "http"))
+                                ) then
+                                    element madsrdf:hasIdentifier {
+                                        element madsrdf:Identifier {
+                                        element madsrdf:idValue { fn:replace(xs:string($df/marcxml:subfield[@code='0'][1]), '\(OCoLC\)', '') }
+                                    }
+                                }
+                                else
+                                    ()
+                            }
+                        },
+                        
+                        $start,
+                        $end,
+                        
+                        for $sf in $df/marcxml:subfield[@code='v']
+                        return element madsrdf:editorialNote {$sf/text()}
+                    }
+                }
+            ,
             (:
             for $df in $df375
 				let $source:=if ($df/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($df/marcxml:subfield[@code='2']),") ") else ("")
@@ -2181,45 +2388,107 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
                     ),
             :)
             for $df in $df376
-				let $source:=if ($df/marcxml:subfield[@code='2']) then fn:concat("(", fn:string($df/marcxml:subfield[@code='2']),") ") else ("")
-                return
-                   ( for $sf in $df/marcxml:subfield[@code='a']
-                        return element madsrdf:entityDescriptor {
-                                 element skos:Concept {
-                                    element rdfs:label {fn:concat($source,$sf/text())},
-                                    for $sf in $df/marcxml:subfield[fn:matches(@code, '(u|v|0)')]
-                                    return
-                                       element madsrdf:hasSource {
-                                         element madsrdf:Source{
-                                           element rdfs:label {$sf/text()}
-                                       }}
-                              }},
-                    for $sf in $df/marcxml:subfield[@code='b']
-                        return element madsrdf:prominentFamilyMember {
-                                 element skos:Concept {
-                                    element rdfs:label {fn:concat($source,$sf/text())},
-                                    for $sf in $df/marcxml:subfield[fn:matches(@code, '(u|v|0)')]
-                                    return
-                                       element madsrdf:hasSource {
-                                         element madsrdf:Source{
-                                           element rdfs:label {$sf/text()}
-                                       }}
-                              }},
-                    for $sf in $df/marcxml:subfield[@code='c']
-                        return element madsrdf:honoraryTitle {
-                                 element skos:Concept {
-                                    element rdfs:label {fn:concat($source,$sf/text())},
-                                    for $sf in $df/marcxml:subfield[fn:matches(@code, '(u|v|0)')]
-                                    return
-                                       element madsrdf:hasSource {
-                                         element madsrdf:Source{
-                                           element rdfs:label {$sf/text()}
-                                       }}
-                              }}
-                   ),
+            let $source := marcxml2madsrdf:_getRWOElementSource($df)
+            let $rdfabout := 
+                if  (
+                        $df/marcxml:subfield[@code='0'][1] != '' and 
+                        fn:starts-with($df/marcxml:subfield[@code='0'][1], "http")
+                    ) then
+                        attribute rdf:about { shared:httpsuri-to-httpuri-for-id(xs:string($df/marcxml:subfield[@code='0'][1])) }
+                    else
+                        ()
+            let $identifier := 
+                if  (
+                        $df/marcxml:subfield[@code='0'][1] != '' and 
+                        fn:not(fn:starts-with($df/marcxml:subfield[@code='0'][1], "http"))
+                    ) then
+                    element madsrdf:hasIdentifier {
+                        element madsrdf:Identifier {
+                            element madsrdf:idValue { fn:replace(xs:string($df/marcxml:subfield[@code='0'][1]), '\(OCoLC\)', '') }
+                        }
+                    }
+                else
+                    ()
+            let $edNote := 
+                for $sf in $df/marcxml:subfield[@code='v']
+                return element madsrdf:editorialNote {$sf/text()}
+            
+            return
+            ( 
+                for $sf in $df/marcxml:subfield[@code='a']
+                return 
+                    element madsrdf:entityDescriptor {
+                        element skos:Concept {
+                            $rdfabout,
+                            element rdfs:label { xs:string($sf) },
+                            $identifier,
+                            $edNote
+                        }
+                    },
+                
+                for $sf in $df/marcxml:subfield[@code='b']
+                return 
+                    element madsrdf:prominentFamilyMember {
+                        element skos:Concept {
+                            $rdfabout,
+                            element rdfs:label { xs:string($sf) },
+                            $identifier,
+                            $edNote
+                        }
+                    },
+                
+                for $sf in $df/marcxml:subfield[@code='c']
+                return 
+                    element madsrdf:honoraryTitle {
+                        element skos:Concept {
+                            $rdfabout,
+                            element rdfs:label { xs:string($sf) },
+                            $identifier,
+                            $edNote
+                        }
+                    }
+            ),
+    
+            for $df in $df377
+                for $sfa in $df/marcxml:subfield[@code = "a"]
+            
+                    let $source := xs:string($df/marcxml:subfield[@code='2'][1])
+                    let $source :=
+                        if ( $source ne "" ) then
+                            if ( fn:contains($source, "iso639-1") ) then
+                                "iso639-1"
+                            else if ( fn:contains($source, "iso639-2") ) then
+                                "iso639-2"
+                            else if ( fn:contains($source, "iso639-3") ) then
+                                "iso639-3"
+                            else
+                                "languages"
+                        else
+                            "languages"
+                    let $sfa_str := fn:normalize-space(xs:string($sfa))
+                    let $codes :=
+                        if ( fn:matches($sfa_str, ', | ') ) then
+                            for $c in fn:tokenize($sfa_str, ', | ')
+                            let $c_str := fn:normalize-space($c)
+                            where
+                                fn:matches($c_str, "[a-z]+") and $c_str ne "rda" and
+                                (fn:string-length($c_str) eq 2 or fn:string-length($c_str) eq 3)
+                            return $c_str
+                        else
+                            $sfa_str
+        
+        
+                    return
+                        for $code in $codes
+                            
+                        return 
+                            element madsrdf:associatedLanguage {
+                                attribute rdf:resource { fn:concat( "http://id.loc.gov/vocabulary/", $source, "/", $code ) }
+                            }
+            ,
 
-            for $sfa in $df377/marcxml:subfield[@code = "a"]
-            let $df := $sfa/parent::node()
+            for $sfl in $df377/marcxml:subfield[@code = "l"]
+            let $df := $sfl/parent::marcxml:datafield
             let $source := xs:string($df/marcxml:subfield[@code='2'][1])
             let $source :=
                 if ( $source ne "" ) then
@@ -2233,33 +2502,29 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
                         "languages"
                 else
                     "languages"
-            let $sfa_str := fn:normalize-space(xs:string($sfa))
-            let $codes :=
-                if ( fn:matches($sfa_str, ', | ') ) then
-                    for $c in fn:tokenize($sfa_str, ', | ')
-                    let $c_str := fn:normalize-space($c)
-                    where
-                        fn:matches($c_str, "[a-z]+") and $c_str ne "rda" and
-                        (fn:string-length($c_str) eq 2 or fn:string-length($c_str) eq 3)
-                    return $c_str
-                else
-                    $sfa_str
-            return
-                for $code in $codes
-                return
-                    element madsrdf:associatedLanguage {
-                        attribute rdf:resource { fn:concat( "http://id.loc.gov/vocabulary/", $source, "/", $code ) }
-                    }
-            ,
-
-            for $sfl in $df377/marcxml:subfield[@code = "l"]
             where fn:not(fn:contains($sfl, "language term"))
             return
                 element madsrdf:associatedLanguage {
                     element madsrdf:Language {
-                        element rdfs:label { xs:string($sfl) }
+                        element rdfs:label { xs:string($sfl) },
+                        if ( $source ne "" ) then
+                            element madsrdf:isMemberOfMADSScheme {
+                                attribute rdf:resource {
+                                    if ( fn:contains($source, "iso639-1") ) then
+                                        "http://id.loc.gov/vocabulary/iso639-1"
+                                    else if ( fn:contains($source, "iso639-2") ) then
+                                        "http://id.loc.gov/vocabulary/iso639-2"
+                                    else if ( fn:contains($source, "iso639-3") ) then
+                                        "http://id.loc.gov/vocabulary/iso639-3"
+                                    else
+                                        "http://id.loc.gov/vocabulary/languages"
+                                }
+                            }
+                        else
+                            ()
                     }
                 }
+
        )
 	   (:<!-- if ($types/rdf:type/@rdf:resource!='http://www.loc.gov/standards/mads/rdf/v1.html#Geographic') then -->
 					<!-- attribute rdf:resource {"http://id.loc.gov/rwo/agents/"}, -->
@@ -2285,6 +2550,36 @@ declare function marcxml2madsrdf:create-rwoClass($record as element(), $identifi
         else ()
 		)
     return $rwo
+};
+
+
+declare function marcxml2madsrdf:_getRWOElementSource($df as element(marcxml:datafield))
+{
+    let $sf2 := xs:string($df/marcxml:subfield[@code='2'][1])
+    let $sf0 := xs:string($df/marcxml:subfield[@code='0'][1])
+    return
+        if ($sf2 eq "naf") then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.loc.gov/authorities/names" />
+        else if ($sf2 eq "lcsh") then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.loc.gov/authorities/subjects" />
+        else if ($sf2 eq "fast") then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.worldcat.org/fast/ontology/1.0/#fast" />
+        else if ( fn:contains($sf0, 'OCoLC)fst') ) then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.worldcat.org/fast/ontology/1.0/#fast" />
+        else if ($sf2 eq "lcdgt") then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.loc.gov/authorities/demographicTerms" />
+        else if ($sf2 eq "lcgft") then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.loc.gov/authorities/genreForms" />
+        else if ($sf2 eq "lcmpt") then
+            <madsrdf:isMemberOfMADSScheme rdf:resource="http://id.loc.gov/authorities/performanceMediums" />
+        else if ($sf2 ne "") then
+            element madsrdf:hasSource {
+                element madsrdf:Source {
+                    element rdfs:label {$sf2}
+                }
+            }  
+        else
+            ()
 };
 
 
@@ -2344,9 +2639,9 @@ declare function marcxml2madsrdf:create-source($df as element(), $scheme) as ele
 
     let $source :=
             element madsrdf:Source {
+                $status_element,
                 $citation_source_element,
-                $text_element,
-                $status_element
+                $text_element
             }
     return $source
 };
@@ -2358,7 +2653,7 @@ declare function marcxml2madsrdf:create-source($df as element(), $scheme) as ele
 :   @param  $df        element() is the subfield
 :   @return madsrdf:hasVariant/child::node()[1] as element()
 :)
-declare function marcxml2madsrdf:create-variant($df as element(), $scheme) as element() {
+declare function marcxml2madsrdf:create-variant($df as element(), $scheme) as element()+ {
 
     let $tag := $df/@tag
     let $df_suffix := fn:substring($df/@tag, 2, 2)
@@ -2366,89 +2661,62 @@ declare function marcxml2madsrdf:create-variant($df as element(), $scheme) as el
     let $df_sf_two_code := $df/marcxml:subfield[2]/@code
     let $label := marcxml2madsrdf:generate-label($df,$df_suffix)
     
-    let $script := shared:get-script($label)
-
-    let $xmllang := 
+    let $sf7s := 
         if ($scheme eq "names") then
-            "zxx"
+            bcp47helpers:lc-normalized-sf($df, "und")
         else
-            "en"
-    let $langattribute := 
-        attribute xml:lang {
-            if ($scheme eq "names") then
-                fn:concat($xmllang, "-", $script)
-            else
-                $xmllang
-        }
-    let $dfWith7 :=
-        element marcxml:datafield {
-            $df/@*,
-            $df/marcxml:subfield,
-            element marcxml:subfield {
-                attribute code {"7"},
-                fn:concat("[bcp47]", $xmllang, "-", $script)
+            bcp47helpers:lc-normalized-sf($df, "en")
+            
+    let $variants :=
+        for $sf at $pos in $sf7s[fn:contains(., '(bcp47)')]
+        let $langattribute :=
+            attribute xml:lang {
+                fn:replace($sf, "\(bcp47\)", "")
             }
-        }
-    let $vMarcKey := 
-        if ($scheme eq "names") then
-            marcxml2madsrdf:generate-marcKey($dfWith7)
-        else
-            ()
-    (: 
-        Commenting out the below for now (20240908).  Going with "not applicable" as 
-        it may be the safest thing for names.
-    let $language := 
-        if (ancestor::marcxml:record/marcxml:datafield[@tag = "370"]/marcxml:subfield[@code = "a"]) then
-            let $lang := xs:string(ancestor::marcxml:record/marcxml:datafield[@tag = "370"]/marcxml:subfield[@code = "a"][1])
-            let $iso6392match := $constants-languages:LANG-WALK/language[iso6392 = $lang]
-            return
-			    if ( fn:not(fn:empty($iso6392match))) then
-                    xs:string($iso6392match/@xmllang)
+        let $dfWith7 :=
+            element marcxml:datafield {
+                $df/@*,
+                $df/marcxml:subfield[@code != '7'],
+                if ( $pos eq 1 ) then
+                    $sf7s[fn:not(fn:contains(., '(bcp47)'))]
                 else
-                    $lang
-        else
-            "zxx"
-    :)
-    
-
-    let $type := marcxml2madsrdf:get-authority-type($df, fn:false(), "" )
-
-    let $components := marcxml2madsrdf:create-components-from-DFxx($df, fn:false(), $scheme)
-    let $componentList :=
-        if ($components) then marcxml2madsrdf:create-component-list($components, fn:false())
-        else ()
-
-    let $elements := marcxml2madsrdf:create-elements-from-DFxx($df, $scheme)
-    let $elementList :=
-        if ($elements and fn:not($componentList)) then marcxml2madsrdf:create-element-list($elements)
-        else ()
-
-    let $nodeID := marcxml2madsrdf:generate-nodeID($label,fn:false())
-
-    let $variant :=
-            element {$type} {
-                (: attribute rdf:nodeID {$nodeID}, :)
-                element rdf:type {
-                    attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , "Variant" ) }
-                },
-            (:
-            This makes the MADSType the parent element; Variant is part of rdf:type
-            element {"Variant"} {
-                attribute rdf:nodeID {$nodeID},
-                element rdf:type {
-                    attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , fn:replace($type, "madsrdf:", "") ) }
-                },
-            :)
-                element madsrdf:variantLabel {
-                    $langattribute,
-                    $label
-                },
-                $componentList,
-                $elementList,
-                $vMarcKey
+                    (),
+                $sf,
+                $df/marcxml:subfield[@code = '7' and fn:not(fn:contains(., '(bcp47)'))]
             }
+        let $vMarcKey :=
+            if ($scheme eq "names") then
+                shared:generate-marcKey($dfWith7)
+            else
+                ()
 
-    return $variant
+        let $type := marcxml2madsrdf:get-authority-type($df, fn:false(), "" )
+        let $components := marcxml2madsrdf:create-components-from-DFxx($df, fn:false(), $scheme)
+        let $componentList :=
+            if ($components) then marcxml2madsrdf:create-component-list($components, fn:false())
+            else ()
+
+        let $elements := marcxml2madsrdf:create-elements-from-DFxx($df, $scheme)
+        let $elementList :=
+            if ($elements and fn:not($componentList)) then marcxml2madsrdf:create-element-list($elements)
+            else ()
+
+        return
+            element madsrdf:hasVariant {
+                element {$type} {
+                    element rdf:type {
+                        attribute rdf:resource { fn:concat( xs:string( fn:namespace-uri-for-prefix("madsrdf", <madsrdf:blah/>) ) , "Variant" ) }
+                    },
+                    element madsrdf:variantLabel {
+                        $langattribute,
+                        $label
+                    },
+                    $componentList,
+                    $elementList,
+                    $vMarcKey
+                }
+            }
+    return $variants
 };
 
 
@@ -2532,11 +2800,7 @@ declare function marcxml2madsrdf:generate-label($df as element(), $df_suffix as 
         if (fn:matches($df_suffix, ("00|10|11|30"))) then
             fn:concat(
                 fn:string-join(
-                    $df/marcxml:subfield[
-                        @code ne 'w' and
-                        @code!='v' and @code!='x' and @code!='y' and @code!='z' and
-                        @code!='6' and @code!='i' and @code!='0' and @code!='1'
-                    ],
+                    $df/marcxml:subfield[ fn:not(fn:matches(@code, "[wivxyz014678]")) ],
                     ' '
                 ),
                 if ( $df/marcxml:subfield[@code='v' or @code='x' or @code='y' or @code='z'] ) then
@@ -2544,7 +2808,7 @@ declare function marcxml2madsrdf:generate-label($df as element(), $df_suffix as 
                 else ""
             )
         else
-            fn:string-join($df/marcxml:subfield[fn:not(fn:matches(@code, "[wi01468]"))] , '--')
+            fn:string-join($df/marcxml:subfield[fn:not(fn:matches(@code, "[wi014678]"))] , '--')
             (:      let $label := fn:string-join($df/marcxml:subfield[@code ne 'w' and @code ne '6'] , '--')
               let $label :=
                 if ( fn:ends-with($label, ".") ) then
@@ -2562,7 +2826,8 @@ declare function marcxml2madsrdf:generate-gacs($aLabel as xs:string, $df043s as 
         for $a in $df043s/marcxml:subfield[@code = 'a']
         return <madsrdf:code rdf:datatype="http://id.loc.gov/datatypes/codes/gac">{xs:string($a)}</madsrdf:code>
     else if ( fn:exists($constants-countries-gacs:GACS-LCSH/match/prefLabel[. = $aLabel]) ) then
-        let $gac := xs:string($constants-countries-gacs:GACS-LCSH/match[prefLabel[. = $aLabel]]/gaccode)
+        for $gc in $constants-countries-gacs:GACS-LCSH/match[prefLabel[. = $aLabel]]/gaccode
+        let $gac := xs:string($gc)
         let $g :=
                     fn:concat(
                         $gac,
@@ -2572,7 +2837,7 @@ declare function marcxml2madsrdf:generate-gacs($aLabel as xs:string, $df043s as 
     else
         let $match := fn:analyze-string($aLabel, "(\()([a-zA-Z0-9,:\. ]+)(\))")
         let $parts := fn:tokenize($match/s:match[fn:last()]/s:group[@nr=2], "[,:]| and")
-        
+
         let $gacs1 :=
             for $p in $parts
             let $needle := fn:normalize-space($p)
@@ -2584,9 +2849,12 @@ declare function marcxml2madsrdf:generate-gacs($aLabel as xs:string, $df043s as 
         let $gacs3 :=
             for $p in $parts
             let $needle := fn:normalize-space($p)
-            return xs:string($constants-countries-gacs:GACS-LCSH/match[prefLabel = $needle]/gaccode)
-            
-            
+            where fn:exists($constants-countries-gacs:GACS-LCSH/match[prefLabel = $needle]/gaccode)
+            return
+                for $gc in $constants-countries-gacs:GACS-LCSH/match[prefLabel[. = $aLabel]]/gaccode
+                return xs:string($gc)
+
+
         return
             for $gac in fn:distinct-values( ($gacs1, $gacs2, $gacs3) )
             let $g :=
@@ -2595,31 +2863,6 @@ declare function marcxml2madsrdf:generate-gacs($aLabel as xs:string, $df043s as 
                         fn:string-join((for $i in 1 to (7 - fn:string-length($gac)) return '-'), "")
                     )
             return <madsrdf:code rdf:datatype="http://id.loc.gov/datatypes/codes/gac">{xs:string($g)}</madsrdf:code>
-};
-
-(:~
-:   This function creates a BFLC marcKey property.
-:
-:   @param  $df         marcxml datafield element
-:   @return specially formatted marc key string
-:)
-declare function marcxml2madsrdf:generate-marcKey($df as element()) as element(bflc:marcKey) {
-    let $f := xs:string($df/@tag)
-    let $ind1 := xs:string($df/@ind1)
-    let $ind2 := xs:string($df/@ind2)
-    let $bcp47 := fn:replace( xs:string($df/marcxml:subfield[@code eq '7' and fn:contains(., '[bcp47]')][1]), '\[bcp47\]', '' )
-    let $subfields :=
-        for $sf in $df/marcxml:subfield
-        where fn:not($sf[@code eq '7' and fn:contains(., '[bcp47]')])
-        return fn:concat('$', xs:string($sf/@code), xs:string($sf))
-    return 
-        element bflc:marcKey { 
-            if ($bcp47 ne "") then
-                attribute xml:lang {$bcp47}
-            else
-                (),
-            fn:concat($f, $ind1, $ind2, fn:string-join($subfields, '')) 
-        }
 };
 
 (:~
