@@ -73,6 +73,12 @@ like: http://hostname:port/ml-appserver.xqy?marcxmluri=http://location/of/marcxm
 
 ## Changes
 
+    Nov 30 2026
+        Cleaned up basex-specific xqy
+        Copied, in all LC-specific glory, actual conversion files used behind ID.LOC.GOV.
+            Main updates in support of BCP47 codes
+            Better alignment with current MADS/RDF ontology structures
+
     Oct 21 2022
         Wholesale refactored repository.
         Copied, in all LC-specific glory, actual conversion files used behind ID.LOC.GOV.
