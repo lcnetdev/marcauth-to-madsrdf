@@ -28,8 +28,8 @@ xquery version "1.0";
 :)
 
 (: IMPORTED MODULES :)
-import module namespace marcxml2madsrdf = "info:lc/id-modules/marcxml2madsrdf#" at "../src/modules/module.MARCXML-2-MADSRDF.xqy";
-import module namespace madsrdf2skos    = "info:lc/id-modules/madsrdf2skos#" at "../src/modules/module.MADSRDF-2-SKOS.xqy";
+import module namespace marcxml2madsrdf             = "info:lc/id-modules/marcxml2madsrdf#" at "../src/modules/module.MARCXML-2-MADSRDF.xqy";
+import module namespace madsrdf2skos                = "info:lc/id-modules/madsrdf2skos#" at "../src/modules/module.MADSRDF-2-SKOS.xqy";
 
 (: NAMESPACES :)
 declare namespace saxon = "http://saxon.sf.net/";
@@ -49,6 +49,7 @@ declare variable $marcxmluri as xs:string external;
 :   This variable is for desired model.  Expected values are: madsrdf, skos, all
 :)
 declare variable $model as xs:string external;
+
 
 let $marcxml := fn:doc($marcxmluri)//marcxml:record
 let $resources :=
